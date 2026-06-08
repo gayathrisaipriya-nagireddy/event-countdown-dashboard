@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Event Countdown Dashboard</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background: linear-gradient(135deg,#1e3c72,#2a5298);
+      min-height:100vh;
+      padding:40px;
+      color:white;
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:30px;
+      font-size:40px;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:auto;
+    }
+
+    .form-box{
+      background: rgba(255,255,255,0.1);
+      padding:20px;
+      border-radius:15px;
+      margin-bottom:30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .form-box input{
+      padding:12px;
+      margin:10px;
+      border:none;
+      border-radius:8px;
+      width:250px;
+      font-size:16px;
+    }
+
+    .form-box button{
+      padding:12px 20px;
+      border:none;
+      border-radius:8px;
+      background:#00c6ff;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .form-box button:hover{
+      background:#0072ff;
+    }
+
+    .dashboard{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap:20px;
+    }
+
+    .card{
+      background: rgba(136, 20, 20, 0.718);
+      border-radius:15px;
+      padding:20px;
+      backdrop-filter: blur(8px);
+      box-shadow:0 4px 10px rgba(0,0,0,0.3);
+      position:relative;
+      transition:0.3s;
+    }
+
+    .card:hover{
+      transform:translateY(-5px);
+    }
+
+    .event-title{
+      font-size:24px;
+      margin-bottom:10px;
+    }
+
+    .event-date{
+      font-size:14px;
+      opacity:0.8;
+      margin-bottom:15px;
+    }
+
+    .countdown{
+      display:flex;
+      justify-content:space-between;
+      text-align:center;
+      margin-top:10px;
+    }
+
+    .time-box{
+      background:rgba(255,255,255,0.15);
+      padding:10px;
+      border-radius:10px;
+      width:60px;
+    }
+
+    .time-box h2{
+      font-size:22px;
+    }
+
+    .time-box p{
+      font-size:12px;
+    }
+
+    .delete-btn{
+      position:absolute;
+      top:10px;
+      right:10px;
+      background:red;
+      border:none;
+      color:white;
+      padding:5px 10px;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    .expired{
+      color:#ffcccb;
+      margin-top:15px;
+      font-weight:bold;
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Event Countdown Dashboard</h1>
+
+    <div class="form-box">
+      <input type="text" id="eventName" placeholder="Event Name">
+      <input type="datetime-local" id="eventDate">
+      <button onclick="addEvent()">Add Event</button>
+    </div>
+
+    <div class="dashboard" id="dashboard"></div>
+  </div>
+
+  <script>
+    const dashboard = document.getElementById("dashboard");
+
+    let events = [
+      {
+        name: "New Year 2027",
+        date: "2027-01-01T00:00"
+      },
+      {
+        name: "Project Deadline",
+        date: "2026-12-15T18:00"
+      }
+    ];
+
+    function renderEvents() {
+      dashboard.innerHTML = "";
+
+      events.forEach((event, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <button class="delete-btn" onclick="deleteEvent(${index})">X</button>
+
+          <div class="event-title">${event.name}</div>
+          <div class="event-date">
+            ${new Date(event.date).toLocaleString()}
+          </div>
+
+          <div class="countdown" id="countdown-${index}">
+            Loading...
+          </div>
+        `;
+
+        dashboard.appendChild(card);
+      });
+    }
+
+    function updateCountdowns() {
+
+      events.forEach((event, index) => {
+
+        const countdown = document.getElementById(`countdown-${index}`);
+
+        const eventTime = new Date(event.date).getTime();
+        const now = new Date().getTime();
+
+        const distance = eventTime - now;
+
+        if(distance <= 0){
+          countdown.innerHTML = `
+            <div class="expired">Event Started 🎉</div>
+          `;
+          return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+
+        const hours = Math.floor(
+          (distance % (1000 * 60 * 60 * 24))
+          / (1000 * 60 * 60)
+        );
+
+        const minutes = Math.floor(
+          (distance % (1000 * 60 * 60))
+          / (1000 * 60)
+        );
+
+        const seconds = Math.floor(
+          (distance % (1000 * 60))
+          / 1000
+        );
+
+        countdown.innerHTML = `
+          <div class="time-box">
+            <h2>${days}</h2>
+            <p>Days</p>
+          </div>
+
+          <div class="time-box">
+            <h2>${hours}</h2>
+            <p>Hours</p>
+          </div>
+
+          <div class="time-box">
+            <h2>${minutes}</h2>
+            <p>Minutes</p>
+          </div>
+
+          <div class="time-box">
+            <h2>${seconds}</h2>
+            <p>Seconds</p>
+          </div>
+        `;
+      });
+    }
+
+    function addEvent() {
+
+      const eventName = document.getElementById("eventName").value;
+      const eventDate = document.getElementById("eventDate").value;
+
+      if(eventName === "" || eventDate === ""){
+        alert("Please enter all fields");
+        return;
+      }
+
+      events.push({
+        name: eventName,
+        date: eventDate
+      });
+
+      renderEvents();
+
+      document.getElementById("eventName").value = "";
+      document.getElementById("eventDate").value = "";
+    }
+
+    function deleteEvent(index){
+      events.splice(index,1);
+      renderEvents();
+    }
+
+    renderEvents();
+    updateCountdowns();
+
+    setInterval(updateCountdowns,1000);
+
+  </script>
+
+</body>
+</html>
